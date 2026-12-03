@@ -15,14 +15,17 @@ SYSTEM_ARCH=$(uname -m)
 # Perl5 -> /opt/perl5
 # Python3 -> /opt/python3
 
+LFSSTEPCOUNT=0
+
 startStep() {
-	LFSSTEP=$1
-	echo
-	echo -e "##################################################################"
-	echo -e "###"
-	echo -e "###  AbdLFS: $(date +%Y%m%d-%H%M%S): Starting: $LFSSTEP  ($LFSSCRIPTNAME)"
-	echo -e "###"
-	echo
+        LFSSTEP=$1
+        LFSSTEPCOUNT=$((LFSSTEPCOUNT + 1))
+        echo
+        echo -e "##################################################################"
+        echo -e "###  "
+        echo -e "###  AbdLFS [$LFSSTEPCOUNT]: $(date +%Y%m%d-%H%M%S): Starting: $LFSSTEP  ($LFSSCRIPTNAME)"
+        echo -e "###"
+        echo
 }
 
 error_trap() {
@@ -88,9 +91,10 @@ cd $cdir
 	cd $cdir; rm -rf man-db-2.5.5
 
 # Added dev /opt 
-# 5.27. Perl-5.10.0
+# Perl-5.10.0
+# Upgraded to perl-5.20.3
 
-	startStep perl-5.10.0
+	startStep perl-5.20.3
 	rm -f /usr/bin/perl
 	mkdir -pv /opt/perl5
 
@@ -98,37 +102,41 @@ cd $cdir
 	LD_LIBRARY_PATH=$LD_LIBRARY_PATH:/opt/perl5/lib
 	export PATH LD_LIBRARY_PATH
 
-	tar -xzf perl-5.10.0.tar.gz ; cd perl-5.10.0
+	tar -xzf perl-5.20.3.tar.gz; cd perl-5.20.3
 
-	sed -i -e "s|BUILD_ZLIB\s*= True|BUILD_ZLIB = False|"           \
-	       -e "s|INCLUDE\s*= ./zlib-src|INCLUDE    = /usr/include|" \
-	       -e "s|LIB\s*= ./zlib-src|LIB        = /usr/lib|"         \
-		ext/Compress/Raw/Zlib/config.in
+	#sed -i -e "s|BUILD_ZLIB\s*= True|BUILD_ZLIB = False|"           \
+	#       -e "s|INCLUDE\s*= ./zlib-src|INCLUDE    = /usr/include|" \
+	#       -e "s|LIB\s*= ./zlib-src|LIB        = /usr/lib|"         \
+	#	ext/Compress/Raw/Zlib/config.in
 	sh Configure -des \
 		-Dprefix=/opt/perl5 \
 		-A "append:ccflags=-Wno-unused-but-set-variable" \
-		-Dpager="/usr/bin/less -isR"
+		-Dpager="/usr/bin/less -isR" \
+		-Doptimize="-Os" \
+		-Uusethreads \
+		-Uusemultiplicity \
+		-Uuseshrplib \
+		-Dman1dir=none \
+		-Dman3dir=none \
+		-Dnoextensions="Unicode/Collate Locale/Codes Locale/Maketext Math/BigInt Math/BigInt/FastCalc Math/BigFloat Math/BigRat Math/Complex Math/Trig DB_File GDBM_File NDBM_File ODBM_File SDBM_File Devel/Peek Devel/PPPort Benchmark"
 
 	make $MAKEJOBS
 	make install
+
+	# No perl manuals/doc
+	rm -rf /opt/perl5/man
+	rm -rf /opt/perl5/lib/*/pod
+	
+	find /opt/perl5 -name libperl.a -delete
+	find /opt/perl5 -name '*.so' -type f -exec strip --strip-unneeded {} \;
+	strip --strip-all /opt/perl5/bin/perl
 
 	# Links for usual #!/usr/bin/perl shebang, Abud
 	rm -f /usr/bin/perl
 	ln -s /opt/perl5/bin/perl /usr/bin/perl
 	ln -s /opt/perl5/bin/perl /usr/bin/perl5
 
-	## Updating /etc/man_db.conf
-	#echo "MANDATORY_MANPATH		/opt/perl5/man" >> /etc/man_db.conf
-	#echo "MANDB_MAP		/opt/perl5/man	/var/cache/man" >> /etc/man_db.conf
-
-	## Updating the /etc/profile
-	#( echo
-        #  echo "#included by AbsLFS step perl-5.10.0"
-	#  echo "export PATH=\$PATH:/opt/perl5/bin"
-	#  echo "export LD_LIBRARY_PATH=\$LD_LIBRARY_PATH:/opt/perl5/lib"
-	#) >> /etc/profile
-
-	cd $cdir; rm -rf perl-5.10.0
+	cd $cdir; rm -rf perl-5.20.3
 
 # Cpio-2.11
 
@@ -771,6 +779,21 @@ echo
 
    - AbdLFS (devmount) will autodetect and mount filesystem with label like
      abdlfs_st_<ID> at /storage/<ID> mount point in the system start up.
+
+   - v2.1.5 news
+      hoedown-3.0.7     jo-1.9         iotop-1.33
+      libtree-3.1.1     tree-2.3.2
+      duktape-2.7.0     pv-1.12.7
+      hexedit-1.6       ncdu-1.22 
+
+   - v2.1.4 news
+      figlet  toilet  apache2  php
+
+   - v2.1.3 news
+      sudo unzip tmux-3.7b lua-5.2.2 vmtouch pod2mdoc
+
+   - v2.1.1 news
+      jq
 
 EOF
 

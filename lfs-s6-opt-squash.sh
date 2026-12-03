@@ -4,14 +4,17 @@ set +h
 LFSSCRIPTNAME=${BASH_SOURCE[0]}
 echo; echo "AbdLFS: $(date +%Y%m%d-%H%M%S) - Starting $LFSSCRIPTNAME"; echo
 
+LFSSTEPCOUNT=0
+
 startStep() {
-	LFSSTEP=$1
-	echo
-	echo -e "##################################################################"
-	echo -e "###"
-	echo -e "###  AbdLFS: $(date +%Y%m%d-%H%M%S): Starting: $LFSSTEP  ($LFSSCRIPTNAME)"
-	echo -e "###"
-	echo
+        LFSSTEP=$1
+        LFSSTEPCOUNT=$((LFSSTEPCOUNT + 1))
+        echo
+        echo -e "##################################################################"
+        echo -e "###  "
+        echo -e "###  AbdLFS [$LFSSTEPCOUNT]: $(date +%Y%m%d-%H%M%S): Starting: $LFSSTEP  ($LFSSCRIPTNAME)"
+        echo -e "###"
+        echo
 }
 
 error_trap() {

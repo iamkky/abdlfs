@@ -4,12 +4,15 @@ set +h
 LFSSCRIPTNAME=${BASH_SOURCE[0]}
 echo; echo "AbdLFS: $(date +%Y%m%d-%H%M%S) - Starting $LFSSCRIPTNAME"; echo
 
+LFSSTEPCOUNT=0
+
 startStep() {
         LFSSTEP=$1
+        LFSSTEPCOUNT=$((LFSSTEPCOUNT + 1))
         echo
         echo -e "##################################################################"
-        echo -e "###"
-        echo -e "###  AbdLFS: $(date +%Y%m%d-%H%M%S): Starting: $LFSSTEP  ($LFSSCRIPTNAME)"
+        echo -e "###  "
+        echo -e "###  AbdLFS [$LFSSTEPCOUNT]: $(date +%Y%m%d-%H%M%S): Starting: $LFSSTEP  ($LFSSCRIPTNAME)"
         echo -e "###"
         echo
 }
@@ -1041,7 +1044,7 @@ EOF
 	# /usr/local => /usr in Makefile
 	sed -ie 's#/usr/local#/usr#' Makefile
 
-	make linux MYCFLAGS="-fPIC"
+	make $MAKEJOBS linux MYCFLAGS="-fPIC"
 	make install
 
 	strip --strip-all /usr/bin/lua /usr/bin/luac
@@ -1068,7 +1071,7 @@ EOF
 	# There is no OHASH in system
 	sed -ie 's#DHAVE_OHASH=1#DHAVE_OHASH=0#' Makefile
 
-	make
+	make $MAKEJOBS
 
 	strip --strip-all pod2mdoc
 	cp pod2mdoc /usr/bin
@@ -1086,7 +1089,7 @@ EOF
 	sed -ie 's#all: vmtouch vmtouch.8#all: vmtouch#' Makefile
 	sed -ie 's#/usr/local#/sur#' Makefile
 
-	make
+	make $MAKEJOBS
 
 	# used pod2mdoc instead
 	pod2mdoc -s 8 -n "System Manager's Manual" vmtouch.pod > vmtouch.8
@@ -1097,6 +1100,145 @@ EOF
 
 	cd ..
 	rm -rf vmtouch-1.3.1
+
+# Added hoedown-3.0.7.tar.gz
+# From https://github.com/hoedown/hoedown/archive/refs/tags/3.0.7.tar.gz
+
+	startStep hoedown-3.0.7
+	tar -xf hoedown-3.0.7.tar.gz; cd hoedown-3.0.7
+
+        sed -i 's/-g -O3 -ansi/-O3 -std=c99/' Makefile
+	sed -i 's@PREFIX = /usr/local@PREFIX = /usr@' Makefile
+
+	make $MAKEJOBS
+	
+	strip --strip-unneeded libhoedown.a libhoedown.so.3
+	strip --strip-all hoedown smartypants
+
+	make install
+
+	cd ..
+	rm -rf hoedown-3.0.7
+
+# Added iotop-1.33 (2026-12-02)
+# From https://github.com/Tomas-M/iotop/releases/download/v1.33/iotop-1.33.tar.xz
+
+	startStep iotop-1.33
+	tar -xf iotop-1.33.tar.xz; cd iotop-1.33
+
+	# Using CFLAGS to avoid soo many warnings.
+	CFLAGS="-Os -Wall" make $MAKEJOBS
+	make install
+
+	cd ..
+	rm -rf iotop-1.33
+
+# Added libtree-3.1.1 (2026-12-02)
+# From https://github.com/haampie/libtree/archive/refs/tags/v3.1.1.tar.gz
+
+	startStep libtree-3.1.1
+	tar -xf libtree-3.1.1.tar.gz; cd libtree-3.1.1
+
+	sed -i 's#/usr/local#/usr#' Makefile
+	make $MAKEJOBS
+	strip --strip-all libtree
+	make install
+
+	cd ..
+	rm -rf libtree-3.1.1
+
+# Added tree-2.3.2 (2026-12-02)
+# From https://github.com/Old-Man-Programmer/tree/archive/refs/tags/2.3.2.tar.gz
+
+	startStep tree-2.3.2
+	tar -xf tree-2.3.2.tar.gz; cd tree-2.3.2
+
+	sed -i 's#/usr/local#/usr#' Makefile
+	make $MAKEJOBS
+	strip --strip-all tree
+	make install
+
+	cd ..
+	rm -rf cd tree-2.3.2
+
+# Added jo-1.9 (2026-12-02)
+# From https://github.com/jpmens/jo/releases/download/1.9/jo-1.9.tar.gz
+
+	startStep jo-1.9
+	tar -xf jo-1.9.tar.gz; cd jo-1.9
+
+	./configure --prefix=/usr
+	make $MAKEJOBS
+	ls -l
+	strip --strip-all jo
+	make install
+
+	cd ..
+	rm -rf cd jo-1.9
+
+# Added duktape-2.7.0 (2026-12-02)
+# from https://duktape.org/duktape-2.7.0.tar.xz
+
+	startStep duktape-2.7.0
+	tar -xf duktape-2.7.0.tar.xz; cd duktape-2.7.0
+
+	make -f Makefile.cmdline
+	strip --strip-all duk
+	install -o root -g root -m 755 -s duk /usr/bin/
+
+	cd ..
+	rm -rf cd duktape-2.7.0
+
+# Added pv-1.12.7 (2026-12-02)
+# From https://www.ivarch.com/s/pv-1.12.7.tar.gz
+
+	startStep pv-1.12.7
+	tar -xf pv-1.12.7.tar.gz; cd pv-1.12.7
+
+	sed -i 's#SUBDIRS = po#SUBDIRS =#' Makefile.in
+	./configure --prefix=/usr --disable-nls
+	make $MAKEJOBS
+	strip --strip-all pv
+	make install
+
+	cd ..
+	rm -rf cd pv-1.12.7
+
+# Added ncdu-1.22 (2026-12-02)
+# From https://dev.yorhel.nl/download/ncdu-1.22.tar.gz
+
+	startStep ncdu-1.22
+	tar -xf ncdu-1.22.tar.gz; cd ncdu-1.22
+
+	./configure --prefix=/usr 
+	make $MAKEJOBS
+	strip --strip-all ncdu
+	make install
+
+	cd ..
+	rm -rf ncdu-1.22
+
+# Added hexedit-1.6 (2026-12-02)
+# From https://github.com/pixel/hexedit/archive/refs/tags/1.6.tar.gz
+
+	startStep hexedit-1.6
+	tar -xf hexedit-1.6.tar.gz
+
+	# hexedit depends on autoconf 
+	# As we don'r have autoconf at this point (and will not have)
+	# This package contains configue and config.h.in generated in another computer
+	tar -xf hexedit-1.6-configure.tar.gz
+
+	cd hexedit-1.6
+
+	./configure --prefix=/usr
+	make $MAKEJOBS
+	strip --strip-all hexedit
+	make install
+
+	cd ..
+	rm -rf hexedit-1.6
+
 
 ############################################################################################
 ########## End of Packages Compilations

@@ -38,12 +38,6 @@ function process()
 		chmod 644 /etc/group
 	fi
 
-	if [ -x $DVDIR/startup.sh ] ; then
-		msg "Found executable $DVDIR/startup.sh"
-		$DVDIR/startup.sh
-		msg "Exec of $DVDIR/startup.sh finished"
-	fi
-
 	if [ -d $DIR/AbdLFSExtras ] ; then
 		msg "Found $DIR/AbdLFSExtras"
 		cd $DIR/AbdLFSExtras
@@ -73,6 +67,13 @@ function process()
 			done
 		done
 	fi
+
+	if [ -x $DVDIR/startup.sh ] ; then
+		msg "Found executable $DVDIR/startup.sh"
+		$DVDIR/startup.sh
+		msg "Exec of $DVDIR/startup.sh finished"
+	fi
+
 }
 
 function getLabel()
