@@ -35,7 +35,7 @@ LFSSCRIPTNAME=${BASH_SOURCE[0]}
 
 echo; echo "AbdLFS: $(date +%Y%m%d-%H%M%S) - Starting $LFSSCRIPTNAME"; echo
 
-buildver=2.1.3
+buildver=2.1.4
 buildtag=`date +%Y%m%d-%H%M%S`
 cdir=`pwd`
 
