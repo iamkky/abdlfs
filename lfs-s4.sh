@@ -93,6 +93,7 @@ cd $cdir
 # Added dev /opt 
 # Perl-5.10.0
 # Upgraded to perl-5.20.3
+# From https://www.cpan.org/src/5.0/perl-5.20.3.tar.gz
 
 	startStep perl-5.20.3
 	rm -f /usr/bin/perl
@@ -481,6 +482,18 @@ echo
 	rm /usr/lib/libelf.a
 	cd ..; rm -rf elfutils-0.165
 
+# Added
+# Cminify-v3
+# From https://codeberg.org/Jumping-Beaver/cminify/archive/v3.tar.gz
+
+	cd $cdir
+	startStep cminify-v3
+	tar -xf cminify-v3.tar.gz
+	cd cminify
+	make
+	install -m 755 build/cminify /usr/bin
+	cd ..; rm -rf cminify
+
 # Added dev /opt
 # Python
 
@@ -534,7 +547,7 @@ echo
 	# Abud
 
 # Added httpd-2.4.71
-# From https://dlcdn.apache.org/httpd/httpd-2.4.71.tar.bz2
+# From https://archive.apache.org/dist/httpd/httpd-2.4.71.tar.bz2
 
 	cd $cdir
 	startStep httpd-2.4.71

@@ -57,7 +57,7 @@ echo
 echo "########################    TOOLCHAIN-PASS1    ##########################"
 echo
 
-	echo "Using WCACHE=$WCACHE"
+	echo "### AbdLFS: Using WCACHE=$WCACHE"
 	startStep "MovingFiles"
 
 	mkdir -pv $LFS
@@ -67,10 +67,29 @@ echo
 
         ln -sv /tools $LFS/$LFS/tools
 
+
+	echo
+	echo "### AbdLFS: Check needed packages"
+	cat list-sources.txt list-extensions.txt list-dev.txt |
+	while read fname
+	do
+		if [ ! -f $WCACHE/$fname ]
+		then
+			echo "### AbdLFS: Missing required package: $fname"
+		fi
+	done
+	echo
+
+	echo
+	echo "### AbdLFS: Copying script fo chroot environment"
+	cp -a lfs-s2.sh $LFS/
+	cp -a lfs-s3-ext.sh $LFS/
+	cp -a lfs-s4.sh $LFS/
+	cp -a lfs-s4-cross.sh $LFS/
+
 	# Abud - To be used at next step (lfs-s2.sh)
 	echo
-	echo ">> Linking  packages in list-sources.txt to sources"
-	cp -a lfs-s2.sh $LFS/
+	echo "### AbdLFS: Linking packages in list-sources.txt to sources"
 	mkdir -pv $LFS/sources
 	chmod -v a+wt $LFS/sources
 	cat list-sources.txt | while read fname
@@ -81,18 +100,11 @@ echo
 	done
 	echo
 
-	# Abud - No more udev
-	echo
-	echo ">> Moving dev-abud.tar.gz to sources"
-	cp dev-abud.tar.gz $LFS/sources
-
 	# Abud - To be used at extensions step (lfs-s3-ext.sh)
 	echo
-	echo ">> Linking packages in list-extensions.txt to sources"
-	cp -a lfs-s3-ext.sh $LFS/
+	echo "### AbdLFS: Linking packages in list-extensions.txt to sources"
 	mkdir -v $LFS/extensions
 	chmod -v a+wt $LFS/extensions
-	cp -a extensions/* $LFS/extensions/
 	cat list-extensions.txt | while read fname
 	do
 		trap error_trap ERR
@@ -103,10 +115,7 @@ echo
 
 	# Abud - for use by lfs-s4.sh (dev environ)
 	echo
-	echo ">> Linking packages in list-dev.txt to sources"
-	cp -a lfs-s4.sh $LFS/
-	cp -a lfs-s4-cross.sh $LFS/
-	cp -a devsetup $LFS/
+	echo "### AbdLFS: Linking packages in list-dev.txt to sources"
 	mkdir -v $LFS/sources_dev
 	chmod -v a+wt $LFS/sources_dev
 	cat list-dev.txt | while read fname
@@ -115,6 +124,14 @@ echo
 		echo -n $fname"  "
 		ln $WCACHE/$fname $LFS/sources_dev
 	done
+	echo
+
+	# Abud - No more udev
+	echo
+	echo "### AbdLFS: Moving dev-abud.tar.gz, extensions/* and devsetup to chroot env"
+	cp dev-abud.tar.gz $LFS/sources
+	cp -a devsetup $LFS/
+	cp -a extensions/* $LFS/extensions/
 	echo
 
 	cd $LFS/sources
@@ -315,10 +332,7 @@ echo
 	cd ..; rm -rf glibc-2.23; rm -rf glibc-build
 
 
-echo
-echo "########################    TOOLCHAIN-ADJUST   ##########################"
-echo
-
+#######################################################################################
 # 5.8. Adjusting toolchain
 
 	startStep "adjusting-toolchain"
@@ -375,11 +389,11 @@ echo
 
 	cd ..; rm -rf gcc-5.2.0; rm -rf gcc-build
 
-echo
-echo "########################    TOOLCHAIN-PASS 2   ##########################"
-echo
+##################################################################################
+# Toolchain pass 2
 
-cd $LFS/sources
+	startStep "Toolchain Pass 2"
+	cd $LFS/sources
 
 # 5.9. Binutils-2.19.1 - Pass 2
 # Upgraded to
