@@ -44,6 +44,8 @@ export LANGUAGE=C
 # Try to avoid building of nls (i18n) in building of gettext based packages
 export LINGUAS=
 
+export ABDLFS_PATCHS="/abdlfs/patchs"
+
 check_system()
 {
 	find / -type f -print |
@@ -490,9 +492,24 @@ echo
 	startStep cminify-v3
 	tar -xf cminify-v3.tar.gz
 	cd cminify
+	patch -p0 < "$ABDLFS_PATCHS"/cminify-webkit-moz-keyframes.patch
 	make
 	install -m 755 build/cminify /usr/bin
 	cd ..; rm -rf cminify
+
+# Added Quickjs-2026-06-04
+# From https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz
+
+	startStep quickjs-2026-06-04
+	tar -xf quickjs-2026-06-04.tar.xz
+	cd quickjs-2026-06-04
+
+	PREFIX=/usr make qjs $MAKEJOBS
+
+	# Dev environment gets full QuiskJs
+	PREFIX=/usr make install
+
+	cd ..; rm -rf quickjs-2026-06-04
 
 # Added dev /opt
 # Python
@@ -795,9 +812,9 @@ echo
 
    - v2.1.5 news
       hoedown-3.0.7     jo-1.9         iotop-1.33
-      libtree-3.1.1     tree-2.3.2
-      duktape-2.7.0     pv-1.12.7
-      hexedit-1.6       ncdu-1.22 
+      libtree-3.1.1     tree-2.3.2     quickjs-2026-06-04
+      duktape-2.7.0     pv-1.12.7      dwdiff-2.1.4
+      hexedit-1.6       ncdu-1.22      difdef-1.0
 
    - v2.1.4 news
       figlet  toilet  apache2  php

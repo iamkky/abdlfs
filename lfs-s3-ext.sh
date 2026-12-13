@@ -1239,6 +1239,55 @@ EOF
 	cd ..
 	rm -rf hexedit-1.6
 
+# Added Quickjs-2026-06-04
+# From https://bellard.org/quickjs/quickjs-2026-06-04.tar.xz
+
+	startStep quickjs-2026-06-04
+	tar -xf quickjs-2026-06-04.tar.xz
+	cd quickjs-2026-06-04
+
+	PREFIX=/usr make 'CFLAGS_OPT=$(CFLAGS_SMALL)' qjs $MAKEJOBS
+
+	# Production env gets only qjs
+	strip --strip-all qjs
+	install -m755 qjs /usr/bin
+
+	cd ..
+	rm -rf quickjs-2026-06-04
+
+# Added Dwdiff-2.1.4 (2026-12-12)
+# From wget https://distfiles.gentoo.org/distfiles/79/dwdiff-2.1.4.tar.bz2
+
+	startStep dwdiff-2.1.4
+	tar -xf dwdiff-2.1.4.tar.bz2
+	cd dwdiff-2.1.4
+
+	./configure --prefix=/usr --without-unicode --without-gettext
+	sed -i '/UErrorCode error = U_ZERO_ERROR;/s/.*/#ifdef USE_UNICODE\n&\n#endif/' src/option.c
+	make $MAKEJOBS
+	strip --strip-all dwdiff
+	make install
+
+	# no docis
+	rm -rf /usr/share/doc/dwdiff-2.1.4
+
+	cd ..
+	rm -rf dwdiff-2.1.4
+
+# Added Difdef-1.0
+# From https://github.com/Quuxplusone/difdef/archive/refs/tags/v1.0.tar.gz
+
+	startStep difdef-1.0
+	tar -xf difdef-1.0.tar.gz
+	cd difdef-1.0
+
+	sed -i 's/ -g / /' Makefile
+	make $MAKEJOBS
+	strip --strip-all difdef
+	install -m755 difdef /usr/bin
+
+	cd ..
+	rm -rf difdef-1.0
 
 ############################################################################################
 ########## End of Packages Compilations

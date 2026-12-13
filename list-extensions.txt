@@ -73,3 +73,6 @@ pv-1.12.7.tar.gz
 ncdu-1.22.tar.gz
 hexedit-1.6.tar.gz
 hexedit-1.6-configure.tar.gz
+quickjs-2026-06-04.tar.xz
+dwdiff-2.1.4.tar.bz2
+difdef-1.0.tar.gz

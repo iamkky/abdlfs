@@ -57,8 +57,28 @@ echo
 echo "########################    TOOLCHAIN-PASS1    ##########################"
 echo
 
-	echo "### AbdLFS: Using WCACHE=$WCACHE"
 	startStep "MovingFiles"
+
+	echo "### AbdLFS: Using WCACHE=$WCACHE"
+
+	echo
+	echo "### AbdLFS: Checking needed packages"
+	missing=0
+	for list in list-sources.txt list-extensions.txt list-dev.txt
+	do
+		while read -r fname
+		do
+			if [ -f "$WCACHE/$fname" ]; then continue; fi
+			echo "### AbdLFS: Missing required package: $fname"
+			missing=1
+		done < "$list" || exit 1
+	done
+	echo
+
+	if [ "$missing" = 1 ]
+	then
+		exit 1
+	fi
 
 	mkdir -pv $LFS
 	mkdir -pv $LFS/tools
@@ -67,25 +87,15 @@ echo
 
         ln -sv /tools $LFS/$LFS/tools
 
-
-	echo
-	echo "### AbdLFS: Check needed packages"
-	cat list-sources.txt list-extensions.txt list-dev.txt |
-	while read fname
-	do
-		if [ ! -f $WCACHE/$fname ]
-		then
-			echo "### AbdLFS: Missing required package: $fname"
-		fi
-	done
-	echo
-
 	echo
 	echo "### AbdLFS: Copying script fo chroot environment"
 	cp -a lfs-s2.sh $LFS/
 	cp -a lfs-s3-ext.sh $LFS/
 	cp -a lfs-s4.sh $LFS/
 	cp -a lfs-s4-cross.sh $LFS/
+
+	mkdir -pv $LFS/abdlfs/patchs
+	cp patchs/* $LFS/abdlfs/patchs
 
 	# Abud - To be used at next step (lfs-s2.sh)
 	echo
