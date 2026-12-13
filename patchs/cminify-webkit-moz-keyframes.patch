@@ -1,0 +1,26 @@
+--- cminify.c.orig	2026-06-10 02:12:00.000000000 -0300
++++ cminify.c	2026-12-10 23:16:53.033284462 -0300
+@@ -223,7 +223,7 @@
+                 atrule = &css[i];
+                 i += 1;
+                 atrule_length = 1;
+-                while (isalnum(css[i])) {
++                while (isalnum((unsigned char)css[i]) || css[i] == '-' || css[i] == '_') {
+                     m.result[result_length++] = css[i];
+                     atrule_length += 1;
+                     i += 1;
+@@ -362,7 +362,13 @@
+                     !strnicmp(atrule, "@container", atrule_length)) ||
+ 
+                     (sizeof "@keyframes" - 1 == atrule_length &&
+-                    !strnicmp(atrule, "@keyframes", atrule_length));
++                    !strnicmp(atrule, "@keyframes", atrule_length)) ||
++
++                    (sizeof "@-moz-keyframes" - 1 == atrule_length &&
++                    !strnicmp(atrule, "@-moz-keyframes", atrule_length)) ||
++
++                    (sizeof "@-webkit-keyframes" - 1 == atrule_length &&
++                    !strnicmp(atrule, "@-webkit-keyframes", atrule_length));
+ 
+                 syntax_block = is_nestable_atrule ? SYNTAX_BLOCK_RULE_START : SYNTAX_BLOCK_STYLE;
+             }
